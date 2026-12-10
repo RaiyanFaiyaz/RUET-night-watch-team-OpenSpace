@@ -1,5 +1,3 @@
-"""Core Night Watch decision engine, ledger, sequencer, and session isolation."""
-
 from __future__ import annotations
 
 import json
@@ -327,16 +325,13 @@ class SessionState:
             facts_out[kw] = None if val is MISSING else val
 
         matched_rules: list[str] = []
-        matched_reasons: list[str] = []
-        matched_decisions: list[str] = []
+        matched_entries: list[tuple[str, str]] = []
         should_freeze = False
 
         for rule in self.ruleset.rules:
             if eval_condition(rule.when, ctx.get):
                 matched_rules.append(rule.id)
-                matched_decisions.append(rule.decision)
-                if rule.reason != "NONE" and rule.reason not in matched_reasons:
-                    matched_reasons.append(rule.reason)
+                matched_entries.append((rule.decision, rule.reason))
                 if rule.decision == "DECLINE" and rule.freeze:
                     should_freeze = True
                 if rule.stop:
@@ -346,13 +341,18 @@ class SessionState:
             decision = self.ruleset.default_decision
             reason_codes = [self.ruleset.default_reason]
         else:
+            matched_decisions = [d for d, _ in matched_entries]
             if "DECLINE" in matched_decisions:
                 decision = "DECLINE"
             elif "HOLD" in matched_decisions:
                 decision = "HOLD"
             else:
                 decision = "APPROVE"
-            reason_codes = matched_reasons if matched_reasons else ["NONE"]
+            winning_reasons: list[str] = []
+            for d, r in matched_entries:
+                if d == decision and r != "NONE" and r not in winning_reasons:
+                    winning_reasons.append(r)
+            reason_codes = winning_reasons if winning_reasons else ["NONE"]
 
         # Step 5: Hold capacity (per Dhaka clock hour)
         capacity_exceeded = False
@@ -518,68 +518,69 @@ class NightWatchEngine:
         self, session_id: str, payload: dict[str, Any], payload_canon: str
     ) -> tuple[int, dict[str, Any]]:
 
-            cfg = payload["config"]
-            accounts: dict[str, AccountState] = {}
-            for acc in cfg["accounts"]:
-                accounts[acc["account_id"]] = AccountState(
-                    account_id=acc["account_id"],
-                    customer_id=acc["customer_id"],
-                    balance=acc["balance"],
-                )
-
-            raw_rules = cfg["rules"]
-            compile_failed = False
-            try:
-                ruleset = compile_ruleset(raw_rules)
-            except CompilationError:
-                compile_failed = True
-                # Fallback: night exists with config, accounts, and default-only empty rules
-                default_obj = raw_rules.get("default") if isinstance(raw_rules, dict) else {}
-                if not isinstance(default_obj, dict):
-                    default_obj = {}
-                def_dec = default_obj.get("decision", "APPROVE")
-                def_reason = default_obj.get("reason", "NONE")
-                ruleset = CompiledRuleset(
-                    version=str(raw_rules.get("version", "fallback")) if isinstance(raw_rules, dict) else "fallback",
-                    default_decision=def_dec if def_dec in ("APPROVE", "HOLD", "DECLINE") else "APPROVE",
-                    default_reason=def_reason if isinstance(def_reason, str) else "NONE",
-                    rules=[],
-                    all_rules=[],
-                )
-
-            session = SessionState(
-                session_id=session_id,
-                gap_timeout_ms=cfg["gap_timeout_ms"],
-                hold_capacity_per_hour=cfg["hold_capacity_per_hour"],
-                accounts=accounts,
-                ruleset=ruleset,
+        cfg = payload["config"]
+        accounts: dict[str, AccountState] = {}
+        for acc in cfg["accounts"]:
+            accounts[acc["account_id"]] = AccountState(
+                account_id=acc["account_id"],
+                customer_id=acc["customer_id"],
+                balance=acc["balance"],
             )
 
-            dt_dhaka = parse_dhaka_ts(payload["ts"])
-            ts_sec = int(dt_dhaka.timestamp())
+        raw_rules = cfg["rules"]
+        compile_failed = False
+        try:
+            ruleset = compile_ruleset(raw_rules)
+        except CompilationError:
+            compile_failed = True
+            # Fallback: night exists with config, accounts, and default-only empty rules
+            default_obj = raw_rules.get("default") if isinstance(raw_rules, dict) else {}
+            if not isinstance(default_obj, dict):
+                default_obj = {}
+            def_dec = default_obj.get("decision", "APPROVE")
+            def_reason = default_obj.get("reason", "NONE")
+            ruleset = CompiledRuleset(
+                version=str(raw_rules.get("version", "fallback")) if isinstance(raw_rules, dict) else "fallback",
+                default_decision=def_dec if def_dec in ("APPROVE", "HOLD", "DECLINE") else "APPROVE",
+                default_reason=def_reason if isinstance(def_reason, str) else "NONE",
+                rules=[],
+                all_rules=[],
+            )
 
-            if compile_failed:
-                status = 422
-                body: dict[str, Any] = {"error": "COMPILATION_FAILED"}
-                session.processed[1] = StoredResult(
-                    payload_canon=payload_canon,
-                    status=status,
-                    body=body,
-                    event=payload,
-                )
-            else:
-                status = 200
-                body = _ack_body()
-                session.history.append(
-                    HistoryEntry(seq=1, ts_sec=ts_sec, dt_dhaka=dt_dhaka, event=payload)
-                )
-                session.processed[1] = StoredResult(
-                    payload_canon=payload_canon,
-                    status=status,
-                    body=body,
-                    event=payload,
-                    decision="ACK",
-                )
+        session = SessionState(
+            session_id=session_id,
+            gap_timeout_ms=cfg["gap_timeout_ms"],
+            hold_capacity_per_hour=cfg["hold_capacity_per_hour"],
+            accounts=accounts,
+            ruleset=ruleset,
+        )
 
-            self._sessions[session_id] = session
-            return status, body
+        dt_dhaka = parse_dhaka_ts(payload["ts"])
+        ts_sec = int(dt_dhaka.timestamp())
+
+        if compile_failed:
+            status = 422
+            body: dict[str, Any] = {"error": "COMPILATION_FAILED"}
+            session.processed[1] = StoredResult(
+                payload_canon=payload_canon,
+                status=status,
+                body=body,
+                event=payload,
+            )
+        else:
+            status = 200
+            body = _ack_body()
+            session.history.append(
+                HistoryEntry(seq=1, ts_sec=ts_sec, dt_dhaka=dt_dhaka, event=payload)
+            )
+            session.processed[1] = StoredResult(
+                payload_canon=payload_canon,
+                status=status,
+                body=body,
+                event=payload,
+                decision="ACK",
+            )
+
+        self._sessions[session_id] = session
+        return status, body
+```[cite: 5]
