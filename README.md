@@ -1,12 +1,12 @@
 # Night Watch
 ### Real-Time Banking Fraud Detection Engine
 
-**RUET CSE Fest 2K27 — Byte City AI Hackathon | Mission 01**
+*RUET CSE Fest 2K27 — Byte City AI Hackathon | Mission 01*
 
-**Team:** OpenSpace
+*Team:* OpenSpace
 
-**Live Deployment:** https://ruet-night-watch-team-openspace.onrender.com/  
-**GitHub Repository:** https://github.com/RaiyanFaiyaz/RUET-night-watch-team-OpenSpace
+*Live Deployment:* https://ruet-night-watch-team-openspace.onrender.com/  
+*GitHub Repository:* https://github.com/RaiyanFaiyaz/RUET-night-watch-team-OpenSpace
 
 ---
 
@@ -25,24 +25,24 @@ The service is built using Python 3.11 and its standard library, keeping the run
 | Category | Technology / Tool | Purpose |
 |---|---|---|
 | Programming Language | Python 3.11 | Core application and decision engine |
-| HTTP Server | Python `http.server` | Handles incoming HTTP requests |
-| Concurrency | Python `threading` | Handles simultaneous requests and event processing |
+| HTTP Server | Python http.server | Handles incoming HTTP requests |
+| Concurrency | Python threading | Handles simultaneous requests and event processing |
 | Data Format | JSON | Event input, configuration, and API responses |
 | Rule Processing | Custom Python rule compiler and evaluator | Converts natural-language rules into executable conditions |
 | Containerization | Docker | Packages the application and its runtime |
 | Deployment Platform | Render | Hosts the live web service |
 | Source Control | Git and GitHub | Version control and repository hosting |
 | Availability Monitoring | UptimeRobot | Periodically checks the health endpoint |
-| Testing | Python `unittest` | Automated testing of application behaviour |
+| Testing | Python unittest | Automated testing of application behaviour |
 | Integration Testing | Custom Python replay script | Replays the official Night 0 scenario against the service |
 
 ### Development and AI Assistance
 
 The project was developed with assistance from the following AI tools:
 
-- **Google Antigravity:** AI-assisted development environment used during implementation.
-- **Claude:** Used as an AI-assisted development and problem-solving tool.
-- **ChatGPT:** Used for technical guidance, code assistance, debugging, and reviewing implementation decisions.
+- *Google Antigravity:* AI-assisted development environment used during implementation.
+- *Claude:* Used as an AI-assisted development and problem-solving tool.
+- *ChatGPT:* Used for technical guidance, code assistance, debugging, and reviewing implementation decisions.
 
 These tools supported the development process. They are not runtime dependencies, and the deployed application does not require calls to an external AI API.
 
@@ -54,7 +54,7 @@ Night Watch follows a modular, event-driven architecture. Incoming events are re
 
 ### High-Level Processing Flow
 
-```text
+text
              Incoming JSON Event
                      |
                      v
@@ -94,39 +94,38 @@ Night Watch follows a modular, event-driven architecture. Incoming events are re
                      |
                      v
               JSON Response
-```
 
 ### Core Components
 
-**1. HTTP Server**
+*1. HTTP Server*
 
 Provides the external interface through which banking events are received and processed. It exposes health-check and decision endpoints.
 
-**2. Event Validation**
+*2. Event Validation*
 
 Validates the incoming JSON structure, required fields, event types, timestamps, and data types before processing.
 
-**3. Session Manager**
+*3. Session Manager*
 
 Maintains independent state for each banking session, including account information, balances, transaction history, rulesets, and other session-related data.
 
-**4. Sequence and Concurrency Handler**
+*4. Sequence and Concurrency Handler*
 
 Coordinates event processing using sequence numbers, synchronization, duplicate detection, and gap timeouts. It helps maintain consistent processing when requests arrive concurrently or out of order.
 
-**5. Rule Compiler**
+*5. Rule Compiler*
 
 Translates supported English-language fraud rules into structured, executable conditions. It also handles rule priorities, decisions, fraud reasons, and associated actions.
 
-**6. Feature Engine**
+*6. Feature Engine*
 
 Computes transaction-related features using previous events and historical information within specified time windows.
 
-**7. Rule Evaluator**
+*7. Rule Evaluator*
 
 Evaluates compiled rule conditions against the facts and features associated with an event.
 
-**8. Decision and Ledger Engine**
+*8. Decision and Ledger Engine*
 
 Applies the resulting decision and performs the corresponding financial operations, including balance updates and handling held transactions.
 
@@ -134,7 +133,7 @@ Applies the resulting decision and performs the corresponding financial operatio
 
 ## 4. Project Structure
 
-```text
+text
 RUET-night-watch-team-OpenSpace/
 │
 ├── night_watch/
@@ -158,22 +157,21 @@ RUET-night-watch-team-OpenSpace/
 │
 ├── Dockerfile
 └── README.md
-```
 
 ### Module Responsibilities
 
 | File | Description |
 |---|---|
-| `server.py` | HTTP server, request handling, and API endpoints |
-| `engine.py` | Main event-processing engine, session management, sequencing, and ledger operations |
-| `compiler.py` | Compiles natural-language rules into structured conditions |
-| `evaluator.py` | Evaluates compiled rules against event facts and features |
-| `features.py` | Computes historical and time-window-based transaction features |
-| `keywords.py` | Defines supported rule-language keywords, facts, and mappings |
-| `validation.py` | Validates event structures, required fields, and data types |
-| `test_night_watch.py` | Automated test suite for core functionality and edge cases |
-| `tools/replay.py` | Replays the official Night 0 scenario against a running service |
-| `Dockerfile` | Defines the container environment and application startup command |
+| server.py | HTTP server, request handling, and API endpoints |
+| engine.py | Main event-processing engine, session management, sequencing, and ledger operations |
+| compiler.py | Compiles natural-language rules into structured conditions |
+| evaluator.py | Evaluates compiled rules against event facts and features |
+| features.py | Computes historical and time-window-based transaction features |
+| keywords.py | Defines supported rule-language keywords, facts, and mappings |
+| validation.py | Validates event structures, required fields, and data types |
+| test_night_watch.py | Automated test suite for core functionality and edge cases |
+| tools/replay.py | Replays the official Night 0 scenario against a running service |
+| Dockerfile | Defines the container environment and application startup command |
 
 ---
 
@@ -261,31 +259,28 @@ The service exposes two primary HTTP endpoints.
 
 ### Health Check
 
-**Endpoint:** `GET /health`
+*Endpoint:* GET /health
 
 Checks whether the service is running.
 
 Example response:
 
-```json
 {
   "status": "ok"
 }
-```
 
-**Expected status:** `200 OK`
+*Expected status:* 200 OK
 
 ### Event Decision
 
-**Endpoint:** `POST /decide`
+*Endpoint:* POST /decide
 
 Accepts a banking event in JSON format and returns the corresponding processing result.
 
-**Content-Type:** `application/json`
+*Content-Type:* application/json
 
 Example request structure:
 
-```json
 {
   "session_id": "SESSION-001",
   "seq": 1,
@@ -301,7 +296,6 @@ Example request structure:
     "rules": {}
   }
 }
-```
 
 The example illustrates the general event envelope. Actual account and rules configuration must follow the official hackathon specification.
 
@@ -309,12 +303,12 @@ The example illustrates the general event envelope. Actual account and rules con
 
 | Status Code | Meaning |
 |---|---|
-| `200` | Request processed successfully |
-| `400` | Invalid request or event data |
-| `404` | Endpoint not found |
-| `409` | Conflicting duplicate or stale sequence |
-| `422` | Rule compilation or processing validation failure |
-| `500` | Unexpected internal server error |
+| 200 | Request processed successfully |
+| 400 | Invalid request or event data |
+| 404 | Endpoint not found |
+| 409 | Conflicting duplicate or stale sequence |
+| 422 | Rule compilation or processing validation failure |
+| 500 | Unexpected internal server error |
 
 ---
 
@@ -341,11 +335,9 @@ The project includes automated tests covering:
 
 Run the test suite:
 
-```bash
 python -m unittest night_watch.test_night_watch -v
-```
 
-**Verified local test result:** 14 tests passed.
+*Verified local test result:* 14 tests passed.
 
 ### Night 0 Integration Replay
 
@@ -361,21 +353,16 @@ The script:
 
 Run the replay against a local instance:
 
-```bash
 python tools/replay.py http://localhost:8080
-```
 
 Run it against the deployed service:
 
-```bash
 python tools/replay.py https://ruet-night-watch-team-openspace.onrender.com
-```
 
 A successful replay concludes with:
 
-```text
+text
 ALL MATCH
-```
 
 ---
 
@@ -385,7 +372,7 @@ ALL MATCH
 
 Night Watch is deployed as a Docker-based Web Service on Render.
 
-**Deployment URL:**
+*Deployment URL:*
 
 https://ruet-night-watch-team-openspace.onrender.com/
 
@@ -395,7 +382,6 @@ The project uses a lightweight Python 3.11 slim image.
 
 Current Dockerfile:
 
-```dockerfile
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -407,12 +393,11 @@ ENV PYTHONUNBUFFERED=1
 
 EXPOSE 8080
 CMD ["python", "-m", "night_watch"]
-```
 
 The container:
 
 - Uses Python 3.11 slim as its base image.
-- Sets `/app` as the working directory.
+- Sets /app as the working directory.
 - Copies the application package into the image.
 - Configures the host and port through environment variables.
 - Starts the service using the Python module entry point.
@@ -425,15 +410,15 @@ The container:
 | Runtime | Docker |
 | Source | GitHub repository |
 | Dockerfile | Repository root |
-| Health Check Path | `/health` |
+| Health Check Path | /health |
 | Instance Count | 1 |
-| Application Port | `8080` by default |
+| Application Port | 8080 by default |
 
-The application reads the `PORT` environment variable, allowing it to use the port supplied by the hosting platform.
+The application reads the PORT environment variable, allowing it to use the port supplied by the hosting platform.
 
 ### Availability Monitoring: UptimeRobot
 
-UptimeRobot is configured to periodically send requests to the service's `/health` endpoint.
+UptimeRobot is configured to periodically send requests to the service's /health endpoint.
 
 The monitoring interval is five minutes.
 
@@ -465,43 +450,33 @@ No external Python packages are required.
 
 ### Clone the Repository
 
-```bash
 git clone https://github.com/RaiyanFaiyaz/RUET-night-watch-team-OpenSpace.git
 
 cd RUET-night-watch-team-OpenSpace
-```
 
 ### Start the Server
 
-```bash
 python -m night_watch
-```
 
 The server runs at:
 
-```text
+text
 http://localhost:8080
-```
 
 ### Configure Host and Port
 
-```bash
 HOST=0.0.0.0 PORT=8080 python -m night_watch
-```
 
 ### Verify the Server
 
 Open:
 
-```text
+text
 http://localhost:8080/health
-```
 
 ### Run Tests
 
-```bash
 python -m unittest night_watch.test_night_watch -v
-```
 
 ---
 
@@ -533,14 +508,14 @@ python -m unittest night_watch.test_night_watch -v
 
 The project was developed using a combination of conventional software engineering tools and AI-assisted development.
 
-**Development tools:**
+*Development tools:*
 - Python 3.11
 - Git and GitHub
 - Google Antigravity
 - Claude
 - ChatGPT
 
-**Implementation workflow:**
+*Implementation workflow:*
 1. Review the hackathon problem statement and rule-language specification.
 2. Design the event-processing architecture and modular application structure.
 3. Implement event validation, rule compilation, and rule evaluation.
@@ -555,16 +530,20 @@ The project was developed using a combination of conventional software engineeri
 
 ## 12. Team Information
 
-**Team Name:** OpenSpace  
-**Project Name:** Night Watch  
-**Competition:** RUET CSE Fest 2K27 — Byte City AI Hackathon  
-**Mission:** 01
+*Team Name:* OpenSpace  
+*Project Name:* Night Watch  
+*Competition:* RUET CSE Fest 2K27 — Byte City AI Hackathon  
+*Mission:* 01
 
-**GitHub Repository:**  
+*GitHub Repository:*  
 https://github.com/RaiyanFaiyaz/RUET-night-watch-team-OpenSpace
 
-**Live Application:**  
+*Live Application:*  
 https://ruet-night-watch-team-openspace.onrender.com/
+
+---
+
+Night Watch — Real-time banking fraud detection through configurable rules, consistent event processing, and session-aware financial state management.
 
 ---
 
