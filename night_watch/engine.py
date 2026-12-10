@@ -583,4 +583,3 @@ class NightWatchEngine:
 
         self._sessions[session_id] = session
         return status, body
-```[cite: 5]
