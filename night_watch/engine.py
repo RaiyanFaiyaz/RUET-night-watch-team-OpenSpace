@@ -23,7 +23,10 @@ from .validation import ValidationError, validate_event_envelope_and_fields
 
 def canonical_payload(event: dict[str, Any]) -> str:
     """Return canonical JSON representation that distinguishes bools from ints."""
-    return json.dumps(event, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    # received_at is network timing, not part of the event, so it is ignored
+    # when deciding whether two deliveries carry the same payload.
+    body = {k: v for k, v in event.items() if k != "received_at"}
+    return json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
 def _ack_body() -> dict[str, Any]:
