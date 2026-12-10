@@ -133,6 +133,7 @@ Applies the resulting decision and performs the corresponding financial operatio
 
 ## 4. Project Structure
 
+```text
 RUET-night-watch-team-OpenSpace/
 ├── night_watch/
 │   ├── __init__.py
@@ -150,6 +151,7 @@ RUET-night-watch-team-OpenSpace/
 │   └── Night_Watch_Night_0.json
 ├── Dockerfile
 └── README.md
+```
 
 ### Module Responsibilities
 
